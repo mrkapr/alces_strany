@@ -706,7 +706,7 @@ document.getElementById("searchDriverBtn").addEventListener("click", async () =>
             let duvodHtml = duvod ? `<span class="bonus-note">"${duvod}"</span>` : "";
             const isBonusRecord = sd.evc === "BONUS";
             const popisVozu = isBonusRecord 
-                ? `<strong>Samostatný bonus / penalizace</strong>` 
+                ? `<strong>Samostatný bonus</strong>` 
                 : `Vůz: Ev.č. ${sd.evc || "-"} (${sd.rz || "-"}) | Provozovna: ${sd.provozovna || "-"} | Turnus: ${sd.turnus || "-"}`;
 
             let detailsHtml = "";

@@ -558,7 +558,7 @@ document.getElementById("absenceForm").addEventListener("submit", async (e) => {
         const discordMessage = {
             content: "<@1159375700889972736>",
             embeds: [{
-                title: type === "Omluvenka" ? "Nová omluvenka ke schválení" : "Nová žádost o pauzu (3 měsíce)",
+                title: type === "Omluvenka" ? "Nová omluvenka ke schválení" : "Nová žádost o pauzu",
                 color: type === "Omluvenka" ? 16738657 : 16766029,
                 fields: [
                     { name: "Řidič", value: `**${userName}** (${userEmail})`, inline: true },
