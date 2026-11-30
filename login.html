@@ -515,7 +515,7 @@ async function loadUserData(firebaseUser) {
         localStorage.setItem("uid", firebaseUser.uid);
         localStorage.setItem("mentorId", data.mentorId || "");
 
-        window.location.href = "home.html";
+        window.location.href = "https://alcesas.fun/home";
     } catch (err) {
         console.error(err);
         stopLoading();

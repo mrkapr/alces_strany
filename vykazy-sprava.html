@@ -37,11 +37,14 @@
             box-shadow: 0 15px 35px rgba(0,0,0,0.2); margin-bottom: 25px;
         }
         .panel h2 { margin-top: 0; font-size: 20px; color: #ffd84d; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 15px; }
-        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px; position: relative; }
-        label { font-size: 14px; font-weight: 600; opacity: 0.9; }
+        .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; position: relative; flex: 1; min-width: 120px; }
+        label { font-size: 13px; font-weight: 600; opacity: 0.9; color: #ffd84d; }
+        .panel > form > .form-group > label { color: white; font-size: 14px; }
+
         input, select, textarea {
             background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
-            color: white; padding: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; box-sizing: border-box; width: 100%;
+            color: white; padding: 10px 12px; font-family: 'Poppins', sans-serif; font-size: 14px; box-sizing: border-box; width: 100%;
         }
         input:focus, select:focus, textarea:focus { outline: none; border-color: #ffd84d; }
         button { font-family: 'Poppins', sans-serif; font-weight: 600; padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; transition: all 0.2s; }
@@ -54,16 +57,32 @@
         .btn-submit-penalty { background: #d40000 !important; }
         .btn-submit-penalty:hover { background: #a80000 !important; }
         
-        .btn-bonus-směna { background: #ffd84d; color: #121212; padding: 5px 10px; font-size: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
-        .btn-bonus-směna:hover { background: #ffe280; }
+        .action-btns-group { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        
+        .btn-action-base {
+            padding: 6px 12px; font-size: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
+        }
+        .btn-action-bonus { background: rgba(255, 216, 77, 0.2); color: #ffd84d; border-color: rgba(255, 216, 77, 0.4); }
+        .btn-action-bonus:hover { background: rgba(255, 216, 77, 0.4); }
+
+        .btn-action-edit { background: rgba(51, 153, 255, 0.2); color: #66b2ff; border-color: rgba(51, 153, 255, 0.4); }
+        .btn-action-edit:hover { background: rgba(51, 153, 255, 0.4); }
+
+        .btn-action-delete { background: rgba(212, 0, 0, 0.2); color: #ff4d4d; border-color: rgba(212, 0, 0, 0.4); }
+        .btn-action-delete:hover { background: rgba(212, 0, 0, 0.4); }
+
+        .btn-small { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: white; padding: 6px 12px; font-size: 11px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-small:hover { background: rgba(255,255,255,0.2); }
 
         #error-screen { display: none; text-align: center; margin-top: 150px; font-size: 20px; color: #ff4d4d; font-weight: 600; }
         
         .active-smeny-list { display: flex; flex-direction: column; gap: 10px; }
-        .smena-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 14px 18px; }
-        .smena-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
-        .smena-info { font-size: 13px; opacity: 0.9; line-height: 1.5; }
+        .smena-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 18px; cursor: pointer; transition: background 0.2s; }
+        .smena-item:hover { background: rgba(255,255,255,0.06); }
+        .smena-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; flex-wrap: wrap; }
+        .smena-info { font-size: 13px; opacity: 0.9; line-height: 1.5; flex: 1; }
         .smena-km { font-size: 15px; font-weight: 700; color: #ffd84d; text-align: right; }
+        .smena-details { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; opacity: 0.85; line-height: 1.6; }
 
         .bonus-span { color: #00ff66; font-weight: 700; }
         .bonus-span.negative { color: #ff4d4d; font-weight: 700; }
@@ -91,9 +110,47 @@
             border-radius: 10px; padding: 12px 15px; margin-bottom: 12px; font-size: 13px; line-height: 1.6;
         }
         .archive-block h4 { margin: 0 0 6px 0; color: #ffd84d; font-size: 14px; }
-        .archive-list { list-style: none; padding: 0; margin: 0; }
-        .archive-list li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); opacity: 0.9; }
-        .archive-list li:last-child { border-bottom: none; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .modal-overlay.show {
+            opacity: 1; visibility: visible; pointer-events: auto;
+        }
+        .modal-box {
+            background-color: #181818; color: #fff; padding: 28px; border-radius: 24px;
+            width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.18);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.show .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        .km-input-wrapper { position: relative; width: 100%; }
+        .km-input-wrapper input { padding-right: 45px; }
+        .km-input-wrapper::after {
+            content: "km"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            font-size: 13px; color: #fff; font-weight: 600; pointer-events: none; opacity: 0.9;
+        }
+        .multiselect-container { position: relative; width: 100%; }
+        .multiselect-select { cursor: pointer; text-align: left; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); padding: 10px 12px; border-radius: 10px; font-size: 14px; color: white; }
+        .multiselect-dropdown { 
+            display: none; position: absolute; top: 100%; left: 0; right: 0; background: #1a1a1a; 
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; z-index: 10000; 
+            max-height: 180px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .multiselect-option { display: flex; align-items: center; gap: 10px; padding: 6px 4px; cursor: pointer; font-size: 13px; }
+        .multiselect-option:hover { color: #ffd84d; }
+        .multiselect-option input { width: auto; cursor: pointer; }
+        .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #ffd84d; margin: 18px 0 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        .delay-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; width: 100%; flex-wrap: wrap; }
+        .km-summary-box { background: #fff; color: #121212; padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 16px; display: inline-block; }
     </style>
 </head>
 <body>
@@ -128,12 +185,26 @@
                         <select id="archiveMonth" required></select>
                     </div>
                     <button type="submit" class="btn-add" id="submitBtn">Spustit uzávěrku měsíce</button>
-                    <button type="button" class="btn-bonus-směna" id="testWebhookBtn" style="margin-top: 15px; width: 100%; padding: 10px; font-size: 13px;">Test zprávy s bonusy</button>
+                    <button type="button" class="btn-action-base btn-action-edit" id="testWebhookBtn" style="margin-top: 15px; width: 100%; padding: 12px; text-align: center; display: block;">Test zprávy s bonusy</button>
                 </form>
             </div>
 
             <div class="panel">
-                <h2>Samostatný bonus / penalizace</h2>
+                <h2>Vyhledat výkazy řidiče</h2>
+                <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">
+                    Vyber řidiče a zobraz jeho aktivní denní záznamy (DZVA) s možností správy a úprav.
+                </p>
+                <div class="form-group">
+                    <label>Vyber řidiče</label>
+                    <select id="searchDriverSelect">
+                        <option value="" disabled selected>Vyberte řidiče ze systému...</option>
+                    </select>
+                </div>
+                <button type="button" class="btn-action-base btn-action-edit" id="searchDriverBtn" style="width: 100%; padding: 12px; text-align: center;">Zobrazit výkazy řidiče</button>
+            </div>
+
+            <div class="panel">
+                <h2>Samostatný bonus</h2>
                 <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">
                     Zde můžeš ručně připsat (kladné) nebo odečíst (záporné) kilometry konkrétnímu řidiči jako mimořádný bonus či penalizaci.
                 </p>
@@ -149,17 +220,17 @@
                         <input type="number" id="independentBonusKm" placeholder="např. 15 nebo -15" step="any" required>
                     </div>
                     <div class="form-group">
-                        <label>Důvod udělení bonusu / penalizace</label>
-                        <input type="text" id="independentBonusReason" placeholder="např. Penalizace za pozdní příjezd nebo bonus za soutěž" required>
+                        <label>Důvod</label>
+                        <input type="text" id="independentBonusReason" placeholder="např. Bonus za ježdění" required>
                     </div>
-                    <button type="submit" class="btn-submit-bonus" id="independentBonusSubmitBtn">Udělit bonus / penalizaci</button>
+                    <button type="submit" class="btn-submit-bonus" id="independentBonusSubmitBtn">Udělit</button>
                 </form>
             </div>
 
             <div class="panel">
                 <h2>Přidělení bonusů ke směnám</h2>
                 <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">
-                    Zde vidíš aktivní DZVA z probíhajícího měsíce. Můžeš k nim přidat bonus nebo penalizaci (i záporné km či záporná %), které se ihned promítnou do směny.
+                    Kliknutím na kartu výkazu rozbalíš kompletní detaily. Můžeš k nim přidat bonus, upravit je nebo je smazat.
                 </p>
                 <div id="activeSmenyContainer" class="active-smeny-list">
                     <p style="opacity: 0.5; margin: 0;">Načítám směny...</p>
@@ -176,19 +247,252 @@
     </div>
 </div>
 
-<div id="bonusModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
-    <div style="background-color:#1e1e1e; color:#fff; padding:25px; border-radius:8px; width:90%; max-width:500px; box-shadow:0 4px 15px rgba(0,0,0,0.5); border: 2px solid #ffd84d;">
-        <h3 style="margin-top:0; color:#ffd84d; text-align:center;">🏆 Výsledky měsíčních bonusů 🏆</h3>
-        <p style="font-size:14px; color:#ccc; text-align:center; margin-bottom:20px;">Níže jsou zobrazeni výherci kategorií pro Discord. Data byla úspěšně archivována.</p>
-        
-        <div id="modalTextPreview" style="background:#2a2a2a; padding:15px; border-radius:5px; font-family:monospace; font-size:13px; white-space:pre-wrap; margin-bottom:20px; border:1px solid #444;"></div>
-        
-        <div style="display:flex; gap:10px;">
-            <button id="copyDiscordTextBtn" style="flex:1; background:#ffd84d; color:#000; border:none; padding:10px; font-weight:bold; border-radius:5px; cursor:pointer;">📋 Zkopírovat pro Discord</button>
-            <button id="closeBonusModalBtn" style="background:#555; color:#fff; border:none; padding:10px 15px; border-radius:5px; cursor:pointer;">Zavřít</button>
+<!-- MODÁLNÍ OKNO PRO VÝSLEDNÝ SEZNAM VÝKAZŮ KONKRÉTNÍHO ŘIDIČE -->
+<div id="driverRecordsModal" class="modal-overlay">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px; margin-bottom:18px;">
+            <h3 id="driverModalTitle" style="margin:0; color:#ffd84d; font-size:20px;">Výkazy řidiče</h3>
+            <button type="button" id="closeDriverModalX" style="background:none; color:#aaa; font-size:20px; padding:0 6px;">✕</button>
+        </div>
+        <div id="driverRecordsList" style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; margin-bottom: 20px;">
+            <!-- Dynamicky naplněno -->
+        </div>
+        <div style="text-align: right;">
+            <button type="button" id="closeDriverModalBtn" style="background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); padding: 10px 20px;">Zavřít</button>
         </div>
     </div>
 </div>
+
+<div id="bonusModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 500px; border: 2px solid #ffd84d;">
+        <h3 style="margin-top:0; color:#ffd84d; text-align:center;">🏆 Výsledky měsíčních bonusů 🏆</h3>
+        <p style="font-size:14px; color:#ccc; text-align:center; margin-bottom:20px;">Níže jsou zobrazeni výherci kategorií pro Discord. Data byla úspěšně archivována.</p>
+        
+        <div id="modalTextPreview" style="background:#2a2a2a; padding:15px; border-radius:10px; font-family:monospace; font-size:13px; white-space:pre-wrap; margin-bottom:20px; border:1px solid #444;"></div>
+        
+        <div style="display:flex; gap:10px;">
+            <button id="copyDiscordTextBtn" style="flex:1; background:#ffd84d; color:#000; font-weight:bold;">Zkopírovat pro Discord</button>
+            <button id="closeBonusModalBtn" style="background:#555; color:#fff;">Zavřít</button>
+        </div>
+    </div>
+</div>
+
+<div id="editSmenaModal" class="modal-overlay">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px; margin-bottom:18px;">
+            <h3 id="editModalTitle" style="margin:0; color:#ffd84d; font-size:20px;">Upravit výkaz směny</h3>
+            <button type="button" id="closeEditModalX" style="background:none; color:#aaa; font-size:20px; padding:0 6px;">✕</button>
+        </div>
+        
+        <form id="editSmenaForm" autocomplete="off">
+            <input type="hidden" id="editDocId">
+            
+            <div id="standardFieldsWrapper">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0.6;">
+                        <label>Ev. č. vozu</label>
+                        <input type="text" id="editEvc" placeholder="např. 2104">
+                    </div>
+                    <div class="form-group">
+                        <label>RZ vozidla</label>
+                        <input type="text" id="editRz" placeholder="3ST 1234">
+                    </div>
+                    <div class="form-group">
+                        <label>Datum směny</label>
+                        <input type="text" id="editDateText" placeholder="DD.MM.RRRR">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Provozovna</label>
+                        <select id="editProvozovna">
+                            <option value="Severní Čechy">Severní Čechy</option>
+                            <option value="Benešov">Benešov</option>
+                            <option value="Kameniště">Kameniště</option>
+                            <option value="Břeclav">Břeclav</option>
+                            <option value="Ahlheim">Ahlheim</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tachometr start (km)</label>
+                        <div class="km-input-wrapper">
+                            <input type="number" id="editTachStart" placeholder="0" oninput="calculateEditKm()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tachometr konec (km)</label>
+                        <div class="km-input-wrapper">
+                            <input type="number" id="editTachKonec" placeholder="0" oninput="calculateEditKm()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Turnus</label>
+                        <input type="text" id="editTurnus" placeholder="např. 332/1">
+                    </div>
+                    <div class="form-group">
+                        <label>Linky turnusu (vyber):</label>
+                        <div class="multiselect-container">
+                            <div class="multiselect-select" id="editMultiselectTrigger">Vyber linky...</div>
+                            <div class="multiselect-dropdown" id="editMultiselectDropdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <span>ZPOŽDĚNÍ NAD 5 MINUT</span>
+                    <button type="button" class="btn-small" onclick="addEditDelayRow()">+ Přidat řádek</button>
+                </div>
+                <div id="editDelaysContainer"></div>
+
+                <div class="section-title">TANKOVÁNÍ (POUZE PŘI ČERPÁNÍ)</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tachometr při tankování</label>
+                        <div class="km-input-wrapper">
+                            <input type="number" id="editTankTach" placeholder="km">
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex: 0.6;">
+                        <label>Natankováno (%)</label>
+                        <input type="number" id="editTankProcenta" placeholder="%">
+                    </div>
+                    <div class="form-group" style="flex: 1.4;">
+                        <label>Místo tankování</label>
+                        <input type="text" id="editTankMisto" placeholder="garáž / čerpací stanice">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title" id="bonusSectionTitle">BONUS / PENALIZACE</div>
+            <div class="form-row">
+                <div class="form-group" style="flex: 0.7;">
+                    <label id="labelBonusKm">Bonus / Penalizace (km)</label>
+                    <input type="number" id="editBonusKm" step="any" required>
+                </div>
+                <div class="form-group" style="flex: 1.3;">
+                    <label>Důvod</label>
+                    <input type="text" id="editBonusDuvod" placeholder="např. Dodatečná korekce">
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:16px; flex-wrap:wrap;">
+                <div id="editKmSummaryWrapper" style="display:flex; align-items:center; gap:10px;">
+                    <div class="km-summary-box"><span id="editCalculatedKm">0</span> km</div>
+                    <span style="font-size:12px; opacity:0.8;">základ směny</span>
+                </div>
+                <div style="display:flex; gap:10px; margin-left:auto;">
+                    <button type="button" id="closeEditModalBtn" style="background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2);">Zrušit</button>
+                    <button type="submit" class="btn-submit-bonus" style="width:auto; padding:12px 24px;">Uložit změny</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const linkyPodleProvozovny = {
+    "Severní Čechy": ["S1", "NAD", "224", "225", "240", "251", "349", "400", "410", "451", "jiné"],
+    "Benešov": ["6", "332", "338", "360", "361", "437", "x438", "440", "485", "488", "753", "755", "jiné"],
+    "Kameniště": ["001", "680", "810", "811", "812", "jiné"],
+    "Břeclav": ["572", "573", "574", "jiné"],
+    "Ahlheim": ["131", "132", "133", "134", "135", "136", "137", "143", "146", "152", "156", "163", "164", "192", "193", "E20", "E30", "E81", "E90", "E93", "E97", "E99", "NE01", "NE02", "NE03", "NE04", "NE05", "NE06", "NE09", "NE10", "NE11", "NE12", "NE21", "jiné"]
+};
+
+let editZvoleneLinky = [];
+const editTrigger = document.getElementById("editMultiselectTrigger");
+const editDropdown = document.getElementById("editMultiselectDropdown");
+const editProvozovnaSelect = document.getElementById("editProvozovna");
+
+function aktualizujEditNabidkuLinek(predvybraneLinky = []) {
+    editDropdown.innerHTML = "";
+    editZvoleneLinky = [...predvybraneLinky];
+    editTrigger.innerText = editZvoleneLinky.length > 0 ? editZvoleneLinky.join(", ") : "Vyber linky...";
+
+    const aktualniProvozovna = editProvozovnaSelect.value;
+    const linkyStrediska = [...(linkyPodleProvozovny[aktualniProvozovna] || [])];
+    
+    predvybraneLinky.forEach(l => {
+        if (l && !linkyStrediska.includes(l)) linkyStrediska.push(l);
+    });
+
+    linkyStrediska.forEach(linka => {
+        const isChecked = editZvoleneLinky.includes(linka);
+        const opt = document.createElement("div");
+        opt.className = "multiselect-option";
+        opt.innerHTML = `<input type="checkbox" value="${linka}" ${isChecked ? "checked" : ""}> <span>Linka ${linka}</span>`;
+        
+        opt.querySelector("input").addEventListener("change", (e) => {
+            if (e.target.checked) {
+                if (!editZvoleneLinky.includes(linka)) editZvoleneLinky.push(linka);
+            } else {
+                const idx = editZvoleneLinky.indexOf(linka);
+                if (idx > -1) editZvoleneLinky.splice(idx, 1);
+            }
+            editZvoleneLinky.sort();
+            editTrigger.innerText = editZvoleneLinky.length > 0 ? editZvoleneLinky.join(", ") : "Vyber linky...";
+        });
+        editDropdown.appendChild(opt);
+    });
+}
+
+editProvozovnaSelect.addEventListener("change", () => aktualizujEditNabidkuLinek([]));
+
+editTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    editDropdown.style.display = editDropdown.style.display === "block" ? "none" : "block";
+});
+document.addEventListener("click", () => { editDropdown.style.display = "none"; });
+editDropdown.addEventListener("click", (e) => e.stopPropagation());
+
+function calculateEditKm() {
+    const start = parseFloat(document.getElementById("editTachStart").value) || 0;
+    const konec = parseFloat(document.getElementById("editTachKonec").value) || 0;
+    const rozdil = konec - start;
+    document.getElementById("editCalculatedKm").innerText = rozdil > 0 ? rozdil : 0;
+}
+
+function addEditDelayRow(valMin = "", valStop = "", valReason = "", valTime = "") {
+    const container = document.getElementById("editDelaysContainer");
+    const div = document.createElement("div");
+    div.className = "delay-row";
+    div.innerHTML = `
+        <span style="font-size:14px; opacity:0.7;">+</span>
+        <input type="number" class="edit-delay-min" placeholder="min" style="width: 65px;" value="${valMin}" required>
+        <input type="text" class="edit-delay-stop" placeholder="Zastávka..." style="flex:2; min-width:110px;" value="${valStop}" required>
+        <input type="text" class="edit-delay-reason" placeholder="Důvod..." style="flex:2; min-width:110px;" value="${valReason}" required>
+        <input type="text" class="edit-delay-time" placeholder="hh:mm" style="width: 75px;" value="${valTime}" required>
+        <button type="button" class="btn-small" style="background:#ff4d4d; border:none; padding:8px 10px;" onclick="this.parentElement.remove()">✕</button>
+    `;
+    container.appendChild(div);
+}
+
+function closeAllModals() {
+    document.getElementById("editSmenaModal").classList.remove("show");
+    document.getElementById("bonusModal").classList.remove("show");
+    document.getElementById("driverRecordsModal").classList.remove("show");
+    editDropdown.style.display = "none";
+}
+
+document.getElementById("editSmenaModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("editSmenaModal")) closeAllModals();
+});
+document.getElementById("bonusModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("bonusModal")) closeAllModals();
+});
+document.getElementById("driverRecordsModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("driverRecordsModal")) closeAllModals();
+});
+document.getElementById("closeDriverModalBtn").addEventListener("click", closeAllModals);
+document.getElementById("closeDriverModalX").addEventListener("click", closeAllModals);
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllModals();
+});
+</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
@@ -214,6 +518,7 @@ let adminEmail = "";
 const cachedUserOsobniCisla = {};
 const cachedUserDiscordIds = {};
 const cachedUserNames = {};
+const cachedDiscordIdToEmail = {};
 
 const mesiceNazvy = {
     "2025-04": "Duben 2025", "2025-05": "Květen 2025", "2025-06": "Červen 2025", "2025-07": "Červenec 2025",
@@ -224,7 +529,6 @@ const mesiceNazvy = {
     "2026-12": "Prosinec 2026", "2027-01": "Leden 2027"
 };
 
-// Dynamická změna vzhledu tlačítka při záporném číslu
 const bonusInput = document.getElementById("independentBonusKm");
 const bonusBtn = document.getElementById("independentBonusSubmitBtn");
 if (bonusInput && bonusBtn) {
@@ -235,7 +539,7 @@ if (bonusInput && bonusBtn) {
             bonusBtn.innerText = `Odečíst penalizaci (${val} km)`;
         } else {
             bonusBtn.classList.remove("btn-submit-penalty");
-            bonusBtn.innerText = "Připsat samostatný bonus";
+            bonusBtn.innerText = "Udělit";
         }
     });
 }
@@ -313,27 +617,151 @@ async function precacheUserProfiles() {
             const emailKey = d.id.toLowerCase().trim(); 
             const oc = uData.osobni_cislo || uData.osobniCislo || uData.oc || "";
             if (oc) cachedUserOsobniCisla[emailKey] = oc;
-            if (uData.discordId) cachedUserDiscordIds[emailKey] = uData.discordId.trim();
+            
+            if (uData.discordId) {
+                const dId = uData.discordId.trim();
+                cachedUserDiscordIds[emailKey] = dId;
+                cachedDiscordIdToEmail[dId] = emailKey;
+            }
             cachedUserNames[emailKey] = uData.name || uData.username || "Řidič";
         });
     } catch (e) { console.error("Nepodařilo se přednačíst profily uživatelů:", e); }
 }
 
 function populateBonusDriversDropdown() {
-    const select = document.getElementById("bonusDriverSelect");
-    if (!select) return;
+    const bonusSelect = document.getElementById("bonusDriverSelect");
+    const searchSelect = document.getElementById("searchDriverSelect");
     
     const sortedEmails = Object.keys(cachedUserOsobniCisla).sort((a, b) => {
         return parseInt(cachedUserOsobniCisla[a] || 9999) - parseInt(cachedUserOsobniCisla[b] || 9999);
     });
 
     sortedEmails.forEach(email => {
-        const opt = document.createElement("option");
-        opt.value = email;
-        opt.innerText = `[OČ ${cachedUserOsobniCisla[email]}] ${cachedUserNames[email]}`;
-        select.appendChild(opt);
+        const textOpt = `[OČ ${cachedUserOsobniCisla[email]}] ${cachedUserNames[email]}`;
+        
+        if (bonusSelect) {
+            const opt1 = document.createElement("option");
+            opt1.value = email;
+            opt1.innerText = textOpt;
+            bonusSelect.appendChild(opt1);
+        }
+        if (searchSelect) {
+            const opt2 = document.createElement("option");
+            opt2.value = email;
+            opt2.innerText = textOpt;
+            searchSelect.appendChild(opt2);
+        }
     });
 }
+
+document.getElementById("searchDriverBtn").addEventListener("click", async () => {
+    const selectedEmail = document.getElementById("searchDriverSelect").value;
+    if (!selectedEmail) {
+        alert("Nejprve vyberte řidiče ze seznamu!");
+        return;
+    }
+
+    const jmenoRidice = cachedUserNames[selectedEmail] || selectedEmail;
+    document.getElementById("driverModalTitle").innerText = `Výkazy řidiče: ${jmenoRidice}`;
+    
+    const container = document.getElementById("driverRecordsList");
+    container.innerHTML = `<p style="opacity:0.5; margin:0; text-align:center;">Vyhledávám záznamy...</p>`;
+    document.getElementById("driverRecordsModal").classList.add("show");
+
+    try {
+        const querySnapshot = await getDocs(collection(db, "dzva"));
+        const smeny = [];
+        querySnapshot.forEach(d => {
+            const sd = d.data();
+            const rEmail = (sd.userEmail || "").toLowerCase().trim();
+            if (rEmail === selectedEmail.toLowerCase().trim()) {
+                smeny.push({ id: d.id, data: sd });
+            }
+        });
+
+        smeny.sort((a, b) => (b.data.createdAt?.seconds || 0) - (a.data.createdAt?.seconds || 0));
+
+        if (smeny.length === 0) {
+            container.innerHTML = `<p style="opacity:0.5; margin:0; text-align:center;">Tento řidič nemá v systému žádné aktivní výkazy (DZVA).</p>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        smeny.forEach(s => {
+            const sd = s.data;
+            const zaklad = parseFloat(sd.najetoKm || 0);
+            const bonus = parseFloat(sd.bonusKm || 0);
+            const duvod = sd.bonusDuvod || "";
+
+            let bonusHtml = "";
+            if (bonus > 0) {
+                bonusHtml = ` <span class="bonus-span">+ ${bonus} km</span>`;
+            } else if (bonus < 0) {
+                bonusHtml = ` <span class="bonus-span negative">${bonus} km</span>`;
+            }
+            let duvodHtml = duvod ? `<span class="bonus-note">"${duvod}"</span>` : "";
+            const isBonusRecord = sd.evc === "BONUS";
+            const popisVozu = isBonusRecord 
+                ? `<strong>Samostatný bonus / penalizace</strong>` 
+                : `Vůz: Ev.č. ${sd.evc || "-"} (${sd.rz || "-"}) | Provozovna: ${sd.provozovna || "-"} | Turnus: ${sd.turnus || "-"}`;
+
+            let detailsHtml = "";
+            if (isBonusRecord) {
+                detailsHtml = `<strong>Typ:</strong> Samostatná korekce od vedení<br><strong>Důvod:</strong> ${duvod || "Neuvedeno"}`;
+            } else {
+                let delayHtml = "Žádné";
+                if (sd.delays && sd.delays.length > 0) {
+                    delayHtml = sd.delays.map(d => `• +${d.min} min — ${d.stop} (<em>${d.reason}</em>) v ${d.time}`).join("<br>");
+                }
+                const tankInfo = (sd.tankMisto || (sd.tankProcenta && sd.tankProcenta !== "N/A")) 
+                    ? `+${sd.tankProcenta || "?"}%, ${sd.tankMisto || "Neuvedeno"} (Tachometr: ${sd.tankTach || "N/A"} km)` 
+                    : "Netankováno";
+
+                detailsHtml = `
+                    <strong>Linky turnusu:</strong> ${sd.linky || "-"}<br>
+                    <strong>Tachometr:</strong> start ${sd.tachStart || 0} km → konec ${sd.tachKonec || 0} km (základ ${zaklad} km)<br>
+                    <strong>Tankování:</strong> ${tankInfo}<br>
+                    <strong>Zpoždění:</strong><br>${delayHtml}
+                `;
+            }
+
+            const div = document.createElement("div");
+            div.className = "smena-item";
+            div.innerHTML = `
+                <div class="smena-top">
+                    <div class="smena-info">
+                        <strong>${sd.dateText || "Neznámé datum"}</strong><br>
+                        <span>${popisVozu}</span>
+                        ${duvodHtml}
+                        <div class="action-btns-group">
+                            <button class="btn-action-base btn-action-bonus" onclick="event.stopPropagation(); pridatBonusDoDzva('${s.id}');">Přidat bonus</button>
+                            <button class="btn-action-base btn-action-edit" onclick="event.stopPropagation(); otvoritOknoUpravy('${s.id}');">Upravit</button>
+                            <button class="btn-action-base btn-action-delete" onclick="event.stopPropagation(); smazatVykaz('${s.id}', '${jmenoRidice}');">Smazat</button>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="smena-km">Celkem: ${zaklad + bonus} km ▾</div>
+                        <div style="font-size:11px; opacity:0.6; margin-bottom: 5px;">(${zaklad}${bonusHtml})</div>
+                    </div>
+                </div>
+                <div class="smena-details">
+                    ${detailsHtml}
+                </div>
+            `;
+
+            div.addEventListener("click", (e) => {
+                if (e.target.closest("button")) return;
+                const detailsBox = div.querySelector(".smena-details");
+                detailsBox.style.display = detailsBox.style.display === "block" ? "none" : "block";
+            });
+
+            container.appendChild(div);
+        });
+
+    } catch (err) {
+        container.innerHTML = `<p style="color: #ff4d4d; margin: 0; text-align:center;">Chyba při načítání záznamů řidiče.</p>`;
+    }
+});
 
 async function loadActiveSmeny() {
     const container = document.getElementById("activeSmenyContainer");
@@ -356,8 +784,9 @@ async function loadActiveSmeny() {
             const zaklad = parseFloat(sd.najetoKm || 0);
             const bonus = parseFloat(sd.bonusKm || 0);
             const duvod = sd.bonusDuvod || "";
-            const jmenoRidice = sd.userName || sd.userEmail || "Neznámý řidič";
+            
             const emailKlic = (sd.userEmail || "").toLowerCase().trim();
+            const jmenoRidice = sd.userName || cachedUserNames[emailKlic] || sd.userEmail || "Neznámý řidič";
             let ocRidice = sd.osobni_cislo || sd.osobniCislo || sd.oc || cachedUserOsobniCisla[emailKlic] || "-";
 
             let bonusHtml = "";
@@ -369,22 +798,61 @@ async function loadActiveSmeny() {
             
             let duvodHtml = duvod ? `<span class="bonus-note">"${duvod}"</span>` : "";
 
+            const isBonusRecord = sd.evc === "BONUS";
+            const popisVozu = isBonusRecord 
+                ? `<strong>Samostatný bonus / penalizace</strong>` 
+                : `Vůz: Ev.č. ${sd.evc || "-"} (${sd.rz || "-"}) | Provozovna: ${sd.provozovna || "-"} | Turnus: ${sd.turnus || "-"}`;
+
+            let detailsHtml = "";
+            if (isBonusRecord) {
+                detailsHtml = `<strong>Typ:</strong> Samostatná korekce od vedení<br><strong>Důvod:</strong> ${duvod || "Neuvedeno"}`;
+            } else {
+                let delayHtml = "Žádné";
+                if (sd.delays && sd.delays.length > 0) {
+                    delayHtml = sd.delays.map(d => `• +${d.min} min — ${d.stop} (<em>${d.reason}</em>) v ${d.time}`).join("<br>");
+                }
+                const tankInfo = (sd.tankMisto || (sd.tankProcenta && sd.tankProcenta !== "N/A")) 
+                    ? `+${sd.tankProcenta || "?"}%, ${sd.tankMisto || "Neuvedeno"} (Tachometr: ${sd.tankTach || "N/A"} km)` 
+                    : "Netankováno";
+
+                detailsHtml = `
+                    <strong>Linky turnusu:</strong> ${sd.linky || "-"}<br>
+                    <strong>Tachometr:</strong> start ${sd.tachStart || 0} km → konec ${sd.tachKonec || 0} km (základ ${zaklad} km)<br>
+                    <strong>Tankování:</strong> ${tankInfo}<br>
+                    <strong>Zpoždění:</strong><br>${delayHtml}
+                `;
+            }
+
             const div = document.createElement("div");
             div.className = "smena-item";
             div.innerHTML = `
                 <div class="smena-top">
                     <div class="smena-info">
                         <strong>${sd.dateText || "Neznámé datum"}</strong> | <strong>${jmenoRidice}</strong> (OČ: ${ocRidice})<br>
-                        <span>Vůz: Ev.č. ${sd.evc || "-"} (${sd.rz || "-"}) | Turnus: ${sd.turnus || "-"}</span>
+                        <span>${popisVozu}</span>
                         ${duvodHtml}
+                        <div class="action-btns-group">
+                            <button class="btn-action-base btn-action-bonus" onclick="event.stopPropagation(); pridatBonusDoDzva('${s.id}')">Přidat bonus</button>
+                            <button class="btn-action-base btn-action-edit" onclick="event.stopPropagation(); otvoritOknoUpravy('${s.id}')">Upravit</button>
+                            <button class="btn-action-base btn-action-delete" onclick="event.stopPropagation(); smazatVykaz('${s.id}', '${jmenoRidice}')">Smazat</button>
+                        </div>
                     </div>
                     <div style="text-align: right;">
-                        <div class="smena-km">Celkem: ${zaklad + bonus} km</div>
+                        <div class="smena-km">Celkem: ${zaklad + bonus} km ▾</div>
                         <div style="font-size:11px; opacity:0.6; margin-bottom: 5px;">(${zaklad}${bonusHtml})</div>
-                        <button class="btn-bonus-směna" onclick="pridatBonusDoDzva('${s.id}')">Přidat bonus / penalizaci</button>
                     </div>
                 </div>
+                <div class="smena-details">
+                    ${detailsHtml}
+                </div>
             `;
+
+            div.addEventListener("click", (e) => {
+                if (e.target.closest("button")) return;
+                const detailsBox = div.querySelector(".smena-details");
+                detailsBox.style.display = detailsBox.style.display === "block" ? "none" : "block";
+            });
+
             container.appendChild(div);
         });
     } catch (err) {
@@ -400,10 +868,11 @@ window.pridatBonusDoDzva = async function(docId) {
         if (!docSnap.exists()) return;
 
         const aktData = docSnap.data();
-        const jmenoRidice = aktData.userName || aktData.userEmail || "Neznámý řidič";
+        const emailKlic = (aktData.userEmail || "").toLowerCase().trim();
+        const jmenoRidice = aktData.userName || cachedUserNames[emailKlic] || aktData.userEmail || "Neznámý řidič";
         const zakladniKm = parseFloat(aktData.najetoKm || 0);
 
-        const vstup = prompt(`Upravuješ bonus/penalizaci pro řidiče: ${jmenoRidice}\nZáklad směny: ${zakladniKm} km\n\nZadej hodnotu v km (např. 4 nebo -5) nebo procenta (např. 10% nebo -20%):`);
+        const vstup = prompt(`Přidat bonus/penalizaci pro řidiče: ${jmenoRidice}\nZáklad směny: ${zakladniKm} km\n\nZadej hodnotu v km (např. 4 nebo -5) nebo procenta (např. 10% nebo -20%):`);
         if (vstup === null) return;
 
         let km = 0;
@@ -418,7 +887,7 @@ window.pridatBonusDoDzva = async function(docId) {
             if (isNaN(km) || km === 0) return;
         }
 
-        const duvod = prompt(`Zadaná hodnota: ${km > 0 ? '+' : ''}${km} km\n\nZadej text odůvodnění (bonus/penalizace):`);
+        const duvod = prompt(`Zadaná hodnota: ${km > 0 ? '+' : ''}${km} km\n\nDůvod:`);
         if (duvod === null) return;
 
         const soucasnyBonus = parseFloat(aktData.bonusKm || 0);
@@ -427,9 +896,145 @@ window.pridatBonusDoDzva = async function(docId) {
             bonusDuvod: duvod
         });
 
-        alert(`Záznam (${km > 0 ? '+' : ''}${km} km) byl úspěšně uložen!`);
         await loadActiveSmeny();
     } catch (err) { alert(err.message); }
+};
+
+window.otvoritOknoUpravy = async function(docId) {
+    try {
+        const docRef = doc(db, "dzva", docId);
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) return;
+
+        const data = docSnap.data();
+        const isBonus = data.evc === "BONUS";
+
+        document.getElementById("editDocId").value = docId;
+        document.getElementById("editBonusKm").value = data.bonusKm || 0;
+        document.getElementById("editBonusDuvod").value = data.bonusDuvod || "";
+
+        const standardWrapper = document.getElementById("standardFieldsWrapper");
+        const kmSummaryWrapper = document.getElementById("editKmSummaryWrapper");
+        const bonusSectionTitle = document.getElementById("bonusSectionTitle");
+        const labelBonus = document.getElementById("labelBonusKm");
+        const modalTitle = document.getElementById("editModalTitle");
+
+        if (isBonus) {
+            modalTitle.innerText = "Upravit samostatný bonus / penalizaci";
+            standardWrapper.style.display = "none";
+            kmSummaryWrapper.style.display = "none";
+            bonusSectionTitle.style.display = "none";
+            labelBonus.innerText = "Počet kilometrů (lze zadat i záporné)";
+        } else {
+            modalTitle.innerText = "Upravit denní záznam (DZVA)";
+            standardWrapper.style.display = "block";
+            kmSummaryWrapper.style.display = "flex";
+            bonusSectionTitle.style.display = "flex";
+            labelBonus.innerText = "Bonus / Penalizace (km)";
+
+            document.getElementById("editEvc").value = data.evc || "";
+            document.getElementById("editRz").value = data.rz || "";
+            document.getElementById("editDateText").value = data.dateText || "";
+            document.getElementById("editProvozovna").value = data.provozovna || "Severní Čechy";
+            document.getElementById("editTachStart").value = data.tachStart || 0;
+            document.getElementById("editTachKonec").value = data.tachKonec || 0;
+            document.getElementById("editTurnus").value = data.turnus || "";
+
+            const storedLinky = (data.linky || "").split(",").map(l => l.trim()).filter(Boolean);
+            aktualizujEditNabidkuLinek(storedLinky);
+
+            const delaysCont = document.getElementById("editDelaysContainer");
+            delaysCont.innerHTML = "";
+            if (data.delays && data.delays.length > 0) {
+                data.delays.forEach(d => addEditDelayRow(d.min, d.stop, d.reason, d.time));
+            }
+
+            document.getElementById("editTankTach").value = data.tankTach !== "N/A" ? data.tankTach : "";
+            document.getElementById("editTankProcenta").value = data.tankProcenta !== "N/A" ? data.tankProcenta : "";
+            document.getElementById("editTankMisto").value = data.tankMisto || "";
+
+            calculateEditKm();
+        }
+
+        document.getElementById("editSmenaModal").classList.add("show");
+    } catch (err) {
+        alert("Chyba při otevírání úprav: " + err.message);
+    }
+};
+
+document.getElementById("closeEditModalBtn").addEventListener("click", closeAllModals);
+document.getElementById("closeEditModalX").addEventListener("click", closeAllModals);
+
+document.getElementById("editSmenaForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const docId = document.getElementById("editDocId").value;
+    
+    try {
+        const docRef = doc(db, "dzva", docId);
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) return;
+
+        const data = docSnap.data();
+        const isBonus = data.evc === "BONUS";
+
+        const updateData = {
+            bonusKm: parseFloat(document.getElementById("editBonusKm").value) || 0,
+            bonusDuvod: document.getElementById("editBonusDuvod").value.trim()
+        };
+
+        if (!isBonus) {
+            const startKm = parseFloat(document.getElementById("editTachStart").value) || 0;
+            const konecKm = parseFloat(document.getElementById("editTachKonec").value) || 0;
+            const najetoKm = konecKm - startKm;
+
+            if (najetoKm < 0) {
+                alert("Stav tachometru na konci nemůže být nižší než na začátku!");
+                return;
+            }
+
+            const delays = [];
+            document.querySelectorAll("#editDelaysContainer .delay-row").forEach(row => {
+                delays.push({
+                    min: row.querySelector(".edit-delay-min").value,
+                    stop: row.querySelector(".edit-delay-stop").value,
+                    reason: row.querySelector(".edit-delay-reason").value,
+                    time: row.querySelector(".edit-delay-time").value
+                });
+            });
+
+            updateData.evc = document.getElementById("editEvc").value.trim();
+            updateData.rz = document.getElementById("editRz").value.trim();
+            updateData.dateText = document.getElementById("editDateText").value.trim();
+            updateData.provozovna = document.getElementById("editProvozovna").value;
+            updateData.tachStart = startKm;
+            updateData.tachKonec = konecKm;
+            updateData.najetoKm = najetoKm;
+            updateData.turnus = document.getElementById("editTurnus").value.trim();
+            updateData.linky = editZvoleneLinky.join(", ");
+            updateData.delays = delays;
+            updateData.tankTach = document.getElementById("editTankTach").value || "N/A";
+            updateData.tankProcenta = document.getElementById("editTankProcenta").value || "N/A";
+            updateData.tankMisto = document.getElementById("editTankMisto").value.trim() || "";
+        }
+
+        await updateDoc(docRef, updateData);
+        closeAllModals();
+        await loadActiveSmeny();
+    } catch (err) {
+        alert("Chyba při ukládání změn: " + err.message);
+    }
+});
+
+window.smazatVykaz = async function(docId, jmenoRidice) {
+    const potvrdit = confirm(`Opravdu chceš trvale smazat tento výkaz od řidiče ${jmenoRidice}?`);
+    if (!potvrdit) return;
+
+    try {
+        await deleteDoc(doc(db, "dzva", docId));
+        await loadActiveSmeny();
+    } catch (err) {
+        alert("Chyba při mazání záznamu: " + err.message);
+    }
 };
 
 document.getElementById("independentBonusForm").addEventListener("submit", async (e) => {
@@ -481,10 +1086,9 @@ document.getElementById("independentBonusForm").addEventListener("submit", async
 
     try {
         await addDoc(collection(db, "dzva"), bonusDoc);
-        alert(`${km < 0 ? 'Penalizace' : 'Samostatný bonus'} (${km > 0 ? '+' : ''}${km} km) byl úspěšně zapsán.`);
         document.getElementById("independentBonusForm").reset();
         btn.classList.remove("btn-submit-penalty");
-        btn.innerText = "Připsat samostatný bonus";
+        btn.innerText = "Udělit";
         await loadActiveSmeny();
     } catch (err) {
         alert("Chyba při zápisu: " + err.message);
@@ -492,6 +1096,24 @@ document.getElementById("independentBonusForm").addEventListener("submit", async
         btn.disabled = false;
     }
 });
+
+function formatujSoutezeProArchiv(soutezeText) {
+    if (!soutezeText) return "Žádné vyhodnocení soutěží nebylo uloženo.";
+
+    let zpracovanyText = soutezeText.replace(/<@(\d+)>/g, (match, discordId) => {
+        const email = cachedDiscordIdToEmail[discordId];
+        if (email) {
+            const jmeno = cachedUserNames[email] || "Řidič";
+            const oc = cachedUserOsobniCisla[email] || "?";
+            return `<strong>${jmeno} (OČ ${oc})</strong>`;
+        }
+        return `<strong>Neznámý řidič</strong>`;
+    });
+
+    zpracovanyText = zpracovanyText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    return zpracovanyText.replace(/\n/g, '<br>');
+}
 
 async function loadAllArchives() {
     const container = document.getElementById("archivesContainer");
@@ -513,30 +1135,31 @@ async function loadAllArchives() {
             const monthId = arch.id;
             const data = arch.data;
             const czName = mesiceNazvy[monthId] || monthId;
+            const roundedTotalKm = Math.round(parseFloat(data.totalMonthKm || 0));
 
-            let vozyHtml = "";
-            for (const [evc, km] of Object.entries(data.statsVozidla || {})) {
-                if (evc !== "BONUS") {
-                    vozyHtml += `<li>• Vůz <strong>Ev.č. ${evc}</strong>: najeto celkem <strong>${km} km</strong></li>`;
-                }
-            }
+            const formátovanéSoutezeHtml = formatujSoutezeProArchiv(data.discordSoutezeText);
 
             const row = document.createElement("div");
             row.className = "month-row";
             row.innerHTML = `
                 <div class="month-header">
-                    <span>📁 ${czName}</span>
-                    <span style="color: #ffd84d; font-size: 14px; font-weight: 700;">Celkem: ${data.totalMonthKm || 0} km ▾</span>
+                    <span style="display: flex; align-items: center;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd84d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; flex-shrink: 0;">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        ${czName}
+                    </span>
+                    <span style="color: #ffd84d; font-size: 14px; font-weight: 700;">Celkem: ${roundedTotalKm} km ▾</span>
                 </div>
                 <div class="month-body" style="position: relative;">
-                    <button class="btn-bonus-směna" id="copyLater-${monthId}" style="position: absolute; top: 75px; right: 15px; background: #00ff66; color: #000; display: none;">📋 Zkopírovat vyhodnocení</button>
+                    <button class="btn-action-base btn-action-edit" id="copyLater-${monthId}" style="position: absolute; top: 75px; right: 15px; background: #00ff66; color: #000; display: none; font-weight: bold;">Zkopírovat vyhodnocení</button>
                     <div class="archive-block" style="background: rgba(0,184,79,0.1); border-color: #00b84f; padding: 15px; margin-bottom: 15px; padding-right: 180px;">
-                        <span style="font-size: 15px;">Celkový výkon firmy: <strong>${data.totalMonthKm || 0} km</strong></span><br>
-                        <span style="font-size: 13px; color:#ffd84d;">Nejaktivnější řidič: <strong>${data.topDriverName || "Neznámý"} (OČ ${data.topDriverOc || "-"})</strong> s výkonem <strong>${data.topDriverKm || 0} km</strong></span>
+                        <span style="font-size: 15px;">Celkový výkon firmy: <strong>${roundedTotalKm} km</strong></span><br>
+                        <span style="font-size: 13px; color:#ffd84d;">Nejaktivnější řidič: <strong>${data.topDriverName || "Neznámý"} (OČ ${data.topDriverOc || "-"})</strong> s výkonem <strong>${Math.round(parseFloat(data.topDriverKm || 0))} km</strong></span>
                     </div>
                     <div class="archive-block">
-                        <h4>Výkony jednotlivých vozidel:</h4>
-                        <ul class="archive-list">${vozyHtml || "<li>Žádná data o vozech.</li>"}</ul>
+                        <h4>Výherci soutěží za měsíc ${czName}:</h4>
+                        <div style="font-size: 13px; line-height: 1.8; opacity: 0.95; padding-top: 5px;">${formátovanéSoutezeHtml}</div>
                     </div>
                     <div style="text-align: right; font-size: 10px; opacity: 0.3; margin-top: 10px;">
                         Zpracoval: ${data.closedBy} dne ${new Date(data.closedAt).toLocaleDateString("cs-CZ")}
@@ -598,7 +1221,6 @@ function najdiKategorickéhoViteze(statsObjekt) {
     return { textTagy, hodnota: maxHodnota, emaily: vitezoveEmaily };
 }
 
-// 🚀 OSTRÁ UZÁVĚRKA MĚSÍCE (BEZ PŘIPISOVÁNÍ AUTOMATICKÝCH BONUSŮ)
 document.getElementById("closureForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const selectedMonth = document.getElementById("archiveMonth").value;
@@ -609,7 +1231,7 @@ document.getElementById("closureForm").addEventListener("submit", async (e) => {
     const potvrdit = confirm(`Pozor:\n\nOpravdu chceš spustit uzávěrku pro měsíc ${selectedMonth}?`);
     if (!potvrdit) return;
 
-    btn.innerText = "Zpracovávám a zálohuji...";
+    btn.innerText = "Zpracovávám...";
     btn.disabled = true;
 
     try {
@@ -689,24 +1311,22 @@ document.getElementById("closureForm").addEventListener("submit", async (e) => {
         const vypoctenyKmBonus = Math.round(vitezKm.hodnota * 0.05);
 
         let topDriverEmail = vitezKm.emaily[0] || "";
-        let topDriverName = statsRidiciJmena[topDriverEmail] || "Neznámý řidič";
+        let topDriverName = statsRidiciJmena[topDriverEmail] || cachedUserNames[topDriverEmail] || "Neznámý řidič";
         let topDriverOc = statsRidiciOc[topDriverEmail] || "-";
 
         const vyslednaDiscordZprava = `**Nejvíce spojů s přidělenkou** - ${vitezPridelenka.textTagy} (+40km)\n\n**Objevitel vozového parku** - ${vitezObjevitel.textTagy}  (+30km)\n\n**Nejvíce najetých km za měsíc** - ${vitezKm.textTagy} (+${vypoctenyKmBonus}km)`;
-
-        // ❌ AUTOMATICKÉ PRIDĚLOVÁNÍ BONUSŮ DO DALŠÍHO MĚSÍCE BYLO VYPNUTO.
 
         const archiveRef = doc(db, "monthly_archives", selectedMonth);
         await setDoc(archiveRef, {
             month: selectedMonth,
             closedBy: adminEmail,
             closedAt: new Date().toISOString(),
-            totalMonthKm: totalMonthKm,
+            totalMonthKm: Math.round(totalMonthKm),
             statsVozidla: statsVozidla,
             topDriverEmail: topDriverEmail,
             topDriverName: topDriverName,
             topDriverOc: topDriverOc,
-            topDriverKm: vitezKm.hodnota,
+            topDriverKm: Math.round(vitezKm.hodnota),
             discordSoutezeText: vyslednaDiscordZprava
         });
 
@@ -722,7 +1342,7 @@ document.getElementById("closureForm").addEventListener("submit", async (e) => {
         const modalTextPreview = document.getElementById("modalTextPreview");
         if (modalTextPreview) {
             modalTextPreview.innerText = vyslednaDiscordZprava;
-            document.getElementById("bonusModal").style.display = "flex";
+            document.getElementById("bonusModal").classList.add("show");
 
             document.getElementById("copyDiscordTextBtn").onclick = function() {
                 navigator.clipboard.writeText(vyslednaDiscordZprava).then(() => {
@@ -730,12 +1350,9 @@ document.getElementById("closureForm").addEventListener("submit", async (e) => {
                 }).catch(err => alert("Chyba: " + err));
             };
 
-            document.getElementById("closeBonusModalBtn").onclick = function() {
-                document.getElementById("bonusModal").style.display = "none";
-            };
+            document.getElementById("closeBonusModalBtn").onclick = closeAllModals;
         }
 
-        alert(`Měsíční uzávěrka pro měsíc ${selectedMonth} byla úspěšně uložena a archivována.`);
         await loadActiveSmeny();
         await loadAllArchives();
         await vygenerujNeuzavreneMesice();
@@ -747,14 +1364,13 @@ document.getElementById("closureForm").addEventListener("submit", async (e) => {
     }
 });
 
-// SIMULAČNÍ TLAČÍTKO VÝSLEDKŮ
 document.getElementById("testWebhookBtn").addEventListener("click", async () => {
     const selectedMonth = document.getElementById("archiveMonth").value;
     const tlacitko = document.getElementById("testWebhookBtn");
     
     if (!selectedMonth) return;
     
-    tlacitko.innerText = "Analyzuji reálná data...";
+    tlacitko.innerText = "Zpracovávám...";
     tlacitko.disabled = true;
 
     try {
@@ -795,7 +1411,7 @@ document.getElementById("testWebhookBtn").addEventListener("click", async () => 
         });
 
         if (Object.keys(statsRidiciKm).length === 0) {
-            alert(`⚠️ V databázi nebyly nalezeny ŽÁDNÉ odeslané směny pro měsíc ${selectedMonth}.`);
+            alert(`Pro ${selectedMonth} nebyly nalezeny žádné směny.`);
             return;
         }
 
@@ -812,9 +1428,9 @@ document.getElementById("testWebhookBtn").addEventListener("click", async () => 
         const simulovanyText = `**Nejvíce spojů s přidělenkou** - ${vitezPridelenka.textTagy} (+40km)\n\n**Objevitel vozového parku** - ${vitezObjevitel.textTagy}  (+30km)\n\n**Nejvíce najetých km za měsíc** - ${vitezKm.textTagy} (+${vypoctenyKmBonus}km)`;
 
         await navigator.clipboard.writeText(simulovanyText);
-        alert(`🚀 Simulace dokončena! Text pro Discord byl zkopírován do schránky (Ctrl+V).`);
+        alert(`Zpráva byla zkopírována.`);
 
-    } catch (err) { alert("❌ Chyba při simulaci: " + err.message); }
+    } catch (err) { alert("Nastala chyba: " + err.message); }
     finally {
         tlacitko.innerText = "Test zprávy s bonusy";
         tlacitko.disabled = false;

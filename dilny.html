@@ -121,12 +121,12 @@
 
 <div class="topbar">
         <div class="logo">
-        <a href="home.html">
+        <a href="https://alcesas.fun/home">
             <img src="fotky/univ/logo.png" alt="alces">
         </a>
     </div>
     <div>
-        <a href="home.html">Domů</a>
+        <a href="https://alcesas.fun/home">Domů</a>
     </div>
 </div>
 
@@ -202,7 +202,7 @@ onAuthStateChanged(auth, async (user) => {
             if (toggleBtn) toggleBtn.style.display = "inline-block";
         }
     } else {
-        window.location.href = "login.html";
+        window.location.href = "https://alcesas.fun/login";
     }
 });
 
@@ -259,7 +259,7 @@ async function loadVehiclesPark() {
                         <span class="vehicle-evc">ev.č. ${v.id}</span>
                         <span class="vehicle-date">Poslední aktualizace: ${date}</span>
                     </div>
-                    <div class="vehicle-details"><strong>Poslední stav / záznam:</strong>\n${v.data.lastStatus || "Žádné záznamy."}</div>
+                    <div class="vehicle-details"><strong>Poslední záznam:</strong>\n${v.data.lastStatus || "Žádné záznamy."}</div>
                 </div>
             `;
         });
