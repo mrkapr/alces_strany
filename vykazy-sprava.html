@@ -173,6 +173,7 @@
     <h1>Správa výkazů</h1>
     
     <div class="layout-grid">
+        <!-- LEVÝ SLOUPEC -->
         <div>
             <div class="panel">
                 <h2>Nová uzávěrka</h2>
@@ -187,20 +188,6 @@
                     <button type="submit" class="btn-add" id="submitBtn">Spustit uzávěrku měsíce</button>
                     <button type="button" class="btn-action-base btn-action-edit" id="testWebhookBtn" style="margin-top: 15px; width: 100%; padding: 12px; text-align: center; display: block;">Test zprávy s bonusy</button>
                 </form>
-            </div>
-
-            <div class="panel">
-                <h2>Vyhledat výkazy řidiče</h2>
-                <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">
-                    Vyber řidiče a zobraz jeho aktivní denní záznamy (DZVA) s možností správy a úprav.
-                </p>
-                <div class="form-group">
-                    <label>Vyber řidiče</label>
-                    <select id="searchDriverSelect">
-                        <option value="" disabled selected>Vyberte řidiče ze systému...</option>
-                    </select>
-                </div>
-                <button type="button" class="btn-action-base btn-action-edit" id="searchDriverBtn" style="width: 100%; padding: 12px; text-align: center;">Zobrazit výkazy řidiče</button>
             </div>
 
             <div class="panel">
@@ -238,10 +225,27 @@
             </div>
         </div>
 
-        <div class="panel">
-            <h2>Archivované měsíce (Kliknutím rozbalíš)</h2>
-            <div id="archivesContainer">
-                <p style="opacity: 0.5; margin: 0;">Načítám archivy...</p>
+        <!-- PRAVÝ SLOUPEC (Archivy + Vyhledávání řidiče) -->
+        <div>
+            <div class="panel">
+                <h2>Archivované měsíce (Kliknutím rozbalíš)</h2>
+                <div id="archivesContainer">
+                    <p style="opacity: 0.5; margin: 0;">Načítám archivy...</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Vyhledat výkazy řidiče</h2>
+                <p style="font-size: 13px; opacity: 0.7; margin-bottom: 15px;">
+                    Vyber řidiče a zobraz jeho aktivní denní záznamy (DZVA).
+                </p>
+                <div class="form-group">
+                    <label>Vyber řidiče</label>
+                    <select id="searchDriverSelect">
+                        <option value="" disabled selected>Vyberte řidiče ze systému...</option>
+                    </select>
+                </div>
+                <button type="button" class="btn-action-base btn-action-edit" id="searchDriverBtn" style="width: 100%; padding: 12px; text-align: center;">Zobrazit výkazy řidiče</button>
             </div>
         </div>
     </div>
