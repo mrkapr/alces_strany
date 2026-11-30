@@ -472,7 +472,7 @@ function validateBeforeSubmit(type, fromVal) {
         });
 
         if (omluvenkyMinulyKvartal.length >= 2) {
-            return `Chyba podle pravidla 3.5.1: V minulém kvartálu jsi se omluvil/a 2×, proto ztrácíš nárok na omluvenku v tomto následujícím kvartálu!`;
+            return `Chyba podle pravidla 3.5.1: V minulém kvartálu jsi se omluvil 2x, proto ztrácíš nárok na omluvenku v tomto následujícím kvartálu!`;
         }
 
         const omluvenkyTentoKvartal = activeHistory.filter(item => {
@@ -493,7 +493,7 @@ function validateBeforeSubmit(type, fromVal) {
         });
 
         if (pauzyRok.length >= 1) {
-            return "Chyba podle pravidla 3.5.2: O pauzu si můžeš zažádat maximálně 1× za kalendářní rok!";
+            return "Chyba podle pravidla 3.5.2: O pauzu si můžeš zažádat maximálně 1x za kalendářní rok!";
         }
 
         const prevDate = new Date(parseInt(targetYear, 10), targetMonthNum % 12 - 2, 1);
