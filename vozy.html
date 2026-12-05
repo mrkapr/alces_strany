@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vozový park | alces, a. s.</title>
+    <link rel="icon" href="../fotky/univ/favicon.png" type="image/png" id="favicon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; font-family: 'Poppins', Arial, sans-serif; background: #121212; min-height: 100vh; color: white; padding-bottom: 40px; }
+        .topbar {
+            height: 58px; position: fixed; top: 16px; left: 24px; right: 24px; z-index: 999;
+            background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-radius: 24px;
+            backdrop-filter: blur(24px); box-sizing: border-box;
+        }
+        .topbar .logo img { height: 34px; display: block; }
+        .topbar a { color: white; text-decoration: none; font-weight: 600; }
+        .topbar a:hover { color: #ffd84d; }
+
+        .content { margin: 110px 24px 20px 24px; }
+        h1 { font-size: 30px; font-weight: 700; color: #ffd84d; margin-bottom: 20px; }
+
+        .panel {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            padding: 24px; border-radius: 20px; backdrop-filter: blur(12px);
+        }
+
+        .search-box {
+            margin-bottom: 20px; width: 100%; max-width: 400px;
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+            color: white; padding: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; box-sizing: border-box;
+        }
+        .search-box:focus { outline: none; border-color: #ffd84d; }
+
+        .table-responsive { overflow-x: auto; }
+        .vehicle-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+        .vehicle-table th, .vehicle-table td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .vehicle-table th { color: #ffd84d; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .vehicle-table tr:hover { background: rgba(255,255,255,0.03); }
+
+        .loading, .error { text-align: center; padding: 40px; font-size: 15px; opacity: 0.7; }
+        .error { color: #ff4d4d; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo"><a href="https://alcesas.fun/home"><img src="../fotky/univ/logo.png" alt="alces"></a></div>
+    <div><a href="https://alcesas.fun/home">Domů</a></div>
+</div>
+
+<div class="content">
+    <h1>Vozový park</h1>
+
+    <div class="panel">
+        <input type="text" id="searchInput" class="search-box" placeholder="Vyhledat vozidlo" onkeyup="filterVehicles()">
+        
+        <div class="table-responsive">
+            <table class="vehicle-table">
+                <thead id="tableHead">
+                    <!-- Hlavička se vygeneruje automaticky z tabulky -->
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="100" class="loading">Načítám vozidla z Google Tabulky...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQmsadBQuwH8205mRfOmGEhBHEpuqRabRHprs7Ad5nEGv6kffPc8ZxjDgDjFHwB9j-516GJahDmtwgC/pub?gid=0&single=true&output=csv";
+
+let allVehiclesData = [];
+let tableHeaders = [];
+
+function parseCSVLine(line) {
+    const result = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const nextChar = line[i + 1];
+
+        if (char === '"' && inQuotes && nextChar === '"') {
+            current += '"';
+            i++;
+        } else if (char === '"') {
+            inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+        } else {
+            current += char;
+        }
+    }
+    result.push(current.trim());
+    return result;
+}
+
+async function loadVehicles() {
+    const tbody = document.getElementById("tableBody");
+    const thead = document.getElementById("tableHead");
+
+    try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error("Chyba při stahování dat.");
+        
+        const csvText = await response.text();
+        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== "");
+
+        if (rows.length < 2) {
+            tbody.innerHTML = `<tr><td colspan="100" class="error">Tabulka neobsahuje žádná data.</td></tr>`;
+            return;
+        }
+
+        tableHeaders = parseCSVLine(rows[0]);
+
+        let headHTML = "<tr>";
+        tableHeaders.forEach(header => {
+            headHTML += `<th>${header}</th>`;
+        });
+        headHTML += "</tr>";
+        thead.innerHTML = headHTML;
+
+        allVehiclesData = [];
+        for (let i = 1; i < rows.length; i++) {
+            const cols = parseCSVLine(rows[i]);
+            const vehicle = {};
+            tableHeaders.forEach((header, index) => {
+                vehicle[header] = cols[index] !== undefined ? cols[index] : "";
+            });
+            allVehiclesData.push(vehicle);
+        }
+
+        renderTable(allVehiclesData);
+
+    } catch (error) {
+        console.error(error);
+        tbody.innerHTML = `<tr><td colspan="100" class="error">Nepodařilo se načíst vozidla z tabulky.</td></tr>`;
+    }
+}
+
+function renderTable(dataToRender) {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    if (dataToRender.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="100" style="text-align: center; padding: 20px; opacity: 0.5;">Žádná vozidla neodpovídají hledání.</td></tr>`;
+        return;
+    }
+
+    dataToRender.forEach(vehicle => {
+        let rowHTML = "<tr>";
+        tableHeaders.forEach(header => {
+            rowHTML += `<td>${vehicle[header] || '-'}</td>`;
+        });
+        rowHTML += "</tr>";
+        tbody.innerHTML += rowHTML;
+    });
+}
+
+function filterVehicles() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    
+    const filtered = allVehiclesData.filter(vehicle => {
+        return Object.values(vehicle).some(val => 
+            val.toLowerCase().includes(query)
+        );
+    });
+
+    renderTable(filtered);
+}
+
+// Spuštění načítání po otevření stránky
+window.addEventListener("DOMContentLoaded", loadVehicles);
+</script>
+
+</body>
+</html>

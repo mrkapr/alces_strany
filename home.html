@@ -53,6 +53,14 @@
         box-shadow:
             0 18px 55px rgba(0,0,0,0.28),
             inset 0 1px 0 rgba(255,255,255,0.18);
+
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Indikátor aktivního HTML módu */
+    .topbar.html-mode-active {
+        border-color: #00ccff;
+        box-shadow: 0 18px 55px rgba(0,204,255,0.2), inset 0 1px 0 rgba(0,204,255,0.4);
     }
 
     .topbar::after {
@@ -87,6 +95,28 @@
     .topbar:hover::after {
         opacity: 1;
     }
+
+    .topbar-right-group {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+.photo-badge-corner {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 998;
+    background: rgba(25, 25, 25, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
 
     .menu {
         display: flex;
@@ -216,6 +246,7 @@
         height: 34px;
         width: auto;
         display: block;
+        cursor: pointer;
     }
 
     /* ===== popup ===== */
@@ -761,14 +792,16 @@
 
 <body>
 
-<div class="topbar">
+<div class="topbar" id="mainTopbar">
     <div class="logo">
-        <a href="https://alcesas.fun/home">
+        <a href="https://alcesas.fun/home" id="logoLink">
             <img src="fotky/univ/logo.png" alt="alces">
         </a>
     </div>
 
-    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    <div class="topbar-right-group">
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    </div>
 
     <div class="menu">
         <a href="https://docs.google.com/document/d/13_RL9_TSrgVlJBS8ZzrUVwnWgE8VS5Om5RFRVftZZHY/edit?usp=drivesdk">Pravidla</a>
@@ -912,6 +945,7 @@
 </div>
 
 <button type="button" id="menuToggleBtn" style="display: none;" onclick="toggleSidebar()">☰ SPRÁVA</button>
+<div class="photo-badge-corner">Foto měsíce: 7122 ▸ Joan V.</div>
 
 <script>
 const username = localStorage.getItem("username");
@@ -1146,13 +1180,64 @@ const auth = getAuth(app);
 let userEmail = ""; 
 const allowedRanks = ["repainter", "team-manager", "dispecer", "provozni-reditel", "management", "majitel"];
 
+// Kontrola a inicializace HTML módu
+function checkHtmlModeUI() {
+    const isHtmlMode = localStorage.getItem("htmlMode_ytkapr") === "true";
+    const topbar = document.getElementById("mainTopbar");
+    if (isHtmlMode && topbar) {
+        topbar.classList.add("html-mode-active");
+    }
+}
+
 onAuthStateChanged(auth, async (user) => {
     if (user) {
-        userEmail = user.email; 
+        userEmail = user.email.toLowerCase(); 
         
         await loadMentorQuickly(user.email);
         await loadAnnouncements();
         await loadUnconfirmedWorkshopLogs(user.email);
+
+        checkHtmlModeUI();
+        const logoLink = document.getElementById("logoLink");
+        if (logoLink) {
+            logoLink.addEventListener("click", (e) => {
+                if (userEmail === "ytkapr@gmail.com") {
+                    e.preventDefault();
+                    const currentMode = localStorage.getItem("htmlMode_ytkapr") === "true";
+                    
+                    if (!currentMode) {
+                        const pwd = prompt("html mod");
+                        if (pwd) {
+                            localStorage.setItem("htmlMode_ytkapr", "true");
+                            alert("aktivovano");
+                            location.reload();
+                        }
+                    } else {
+                        localStorage.setItem("htmlMode_ytkapr", "false");
+                        alert("deaktivovano");
+                        location.reload();
+                    }
+                }
+            });
+        }
+        if (localStorage.getItem("htmlMode_ytkapr") === "true") {
+            document.addEventListener("click", (e) => {
+                const link = e.target.closest("a");
+                if (link && link.href) {
+                    let href = link.getAttribute("href");
+                    if (href && href.includes("alcesas.fun/")) {
+                        e.preventDefault();
+                        let parts = href.split("alcesas.fun/");
+                        let path = parts[1] ? parts[1].replace(/\/$/, "") : "";
+                        if (!path || path === "home") {
+                            window.location.href = "home.html";
+                        } else {
+                            window.location.href = path + ".html";
+                        }
+                    }
+                }
+            });
+        }
 
         const userRank = localStorage.getItem("rank") || "";
         if (userRank === "zkusebni-ridic") {

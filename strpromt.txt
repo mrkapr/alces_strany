@@ -1,0 +1,29 @@
+Ahoj, pokračujeme v práci na webovém informačním systému pro fiktivní dopravní podnik **alces, a. s.** (doména `alcesas.fun`). Abychom navázali plynule bez zdržování, tady je kompletní shrnutí projektu, technologií a stylu, ve kterém pracujeme:
+
+### 1. Technologický stack a architektura
+- **Frontend:** Čisté HTML5, CSS3 a vanilla JavaScript (ES6 moduly). Žádné externí frameworky (React/Vue nepoužíváme).
+- **Backend & Databáze:** Firebase (v12.13.0) – konkrétně **Firebase Auth** (přihlašování e-mailem) a **Cloud Firestore** (reálný čas přes `onSnapshot`).
+- **Externí zdroje:** Pro některá data (např. vozový park) stahujeme data přímo z publikovaných Google Tabulek přes CSV (`fetch`) a parsujeme je v JS, abychom šetřili Firestore kvóty.
+- **Notifikace:** Discord Webhooky pro odesílání upozornění (např. nové žádosti o absence).
+
+### 2. Design a UI styl
+- **Vzhled:** Moderní tmavý režim (Dark Mode, pozadí `#121212`), skleněný efekt (`backdrop-filter: blur`), zaoblené rohy (`border-radius: 20px` až `24px`), poloprůhledné panely (`rgba(255,255,255,0.05)` s jemným rámečkem).
+- **Barvy a písmo:** Font `'Poppins'` z Google Fonts. Hlavní akcentní barva je žlutá/zlatá (`#ffd84d`), stavové barvy zelená (`#00ff66` / `#00b84f`) a červená (`#ff4d4d`).
+- **Layout:** Fixní horní lišta (`.topbar`) s logem vlevo a navigací/indikátory vpravo. Responzivní gridy (`@media(max-width: 900px/1000px)`).
+
+### 3. Co už máme hotové a jak funguje databáze
+- **Uživatelé (`users/{email}`):** Ukládá `name`/`username`, `rank` (`dispecer`, `team-manager`, `provozni-reditel`, `management`, `majitel` atd.) a osobní číslo (`oc`).
+- **Absence (`absences`):** Žádosti o omluvenky a pauzy s kontrolou firemních pravidel (kvartální limity, pauzy) a možností stornování i po schválení.
+- **Výkazy a archivy (`dzva`, `vykazy`, `monthly_archives`, `ridici_archivy`):** Denní záznamy jízd a měsíční uzávěrky.
+- **Živý dispečink a ježdění (`disp.html` a `index.html`):**
+  - `system_state/active_dispatcher`: Hlídá exkluzivitu (1 aktivní dispečer) pomocí `lastHeartbeat` (interval 10s, timeout 30s) + tlačítko pro ruční uvolnění dispečinku.
+  - `active_drivers/{email}`: Seznam řidičů aktuálně v provozu (turnus, stav Aktivní/AFK).
+  - `announcements_general`: Hromadná oznámení z dispečinku (s přepínáním stavu `probíhá` / `ukončeno` a příznakem `isPopup` pro povinné odkliknutí řidičem přes `announcement_acknowledgments_{id}`).
+  - `dispatcher_messages` a `drivers_private_msg_{email}`: Obousměrná komunikace mezi řidiči a dispečerem.
+- **Vozový park (`vozy.html`):** Dynamicky generovaná tabulka s živým vyhledáváním napojená na CSV z Google Tabulky.
+
+### 4. Jak spolu komunikujeme a pracujeme
+- Komunikujeme neformálně, tykáme si, jdeme rovnou k věci bez zbytečné omáčky.
+- Když upravujeme HTML/JS soubor nebo Firestore Rules, **vždy mi vypiš kompletní, funkční a připravený kód celého souboru**, abych ho mohl rovnou zkopírovat a vložit bez nutnosti ručně dohledávat a skládat útržky.
+
+Potvrď krátce, že jsi v obraze, a já ti hned napíšu, na čem budeme pokračovat teď!
