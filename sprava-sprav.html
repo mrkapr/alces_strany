@@ -89,6 +89,7 @@
             cursor: pointer;
             font-weight: bold;
             margin-right: 4px;
+            margin-bottom: 4px;
         }
 
         button.retro-btn:active {
@@ -99,7 +100,7 @@
         button.btn-green { color: #006600; }
         button.btn-blue { color: #000080; }
 
-        input[type="text"], input[type="month"], select {
+        input[type="text"], input[type="month"], select, textarea {
             border: 2px solid #808080;
             border-top-color: #000000;
             border-left-color: #000000;
@@ -131,6 +132,7 @@
             <button onclick="switchTab('prideleny')">Žádosti o přidělenky</button>
             <button onclick="switchTab('sprava')">Správa vozidel</button>
             <button onclick="switchTab('omluvenky')">Správa omluvenek a pauz</button>
+            <button onclick="switchTab('dilny')">Správa dílen</button>
             <a href="home.html">Zpět na web</a>
         </div>
 
@@ -193,6 +195,24 @@
             </table>
         </div>
 
+        <div id="tab-dilny" class="panel-box" style="display: none;">
+            <h2>Správa oznámení z dílen</h2>
+            <table id="workshopAdminTable">
+                <thead>
+                    <tr>
+                        <th>Autor / Datum</th>
+                        <th>Nadpis / Typ</th>
+                        <th>Text zprávy (Upravitelný)</th>
+                        <th>Dotčená vozidla (Ev.č.)</th>
+                        <th>Akce</th>
+                    </tr>
+                </thead>
+                <tbody id="workshopAdminTbody">
+                    <tr><td colspan="5">Načítám oznámení z dílen...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
 
 <script type="module">
@@ -230,12 +250,14 @@ window.switchTab = function(tabName) {
     document.getElementById('tab-prideleny').style.display = (tabName === 'prideleny') ? 'block' : 'none';
     document.getElementById('tab-sprava').style.display = (tabName === 'sprava') ? 'block' : 'none';
     document.getElementById('tab-omluvenky').style.display = (tabName === 'omluvenky') ? 'block' : 'none';
+    document.getElementById('tab-dilny').style.display = (tabName === 'dilny') ? 'block' : 'none';
 }
 
 async function loadAllAdminData() {
     await loadRequestsData();
     await loadVehiclesManagementData();
     await loadAbsencesAdminData();
+    await loadWorkshopAdminData();
 }
 
 // ================= ŽÁDOSTI (PŘIDĚLENKY) =================
@@ -544,6 +566,134 @@ window.deleteAbsenceRecord = async function(id) {
         await deleteDoc(doc(db, "absences", id));
         alert("Záznam byl smazán.");
         await loadAbsencesAdminData();
+    } catch(e) { alert("Chyba při mazání: " + e.message); }
+};
+
+
+// ================= SPRÁVA DÍLEN =================
+async function loadWorkshopAdminData() {
+    const tbody = document.getElementById("workshopAdminTbody");
+    tbody.innerHTML = `<tr><td colspan="5">Načítám oznámení z dílen...</td></tr>`;
+
+    try {
+        const querySnapshot = await getDocs(collection(db, "workshop_logs"));
+        tbody.innerHTML = "";
+        let count = 0;
+
+        const logsArray = [];
+        querySnapshot.forEach(d => logsArray.push({ id: d.id, data: d.data() }));
+        logsArray.sort((a, b) => (b.data.createdAt?.seconds || 0) - (a.data.createdAt?.seconds || 0));
+
+        logsArray.forEach(item => {
+            count++;
+            const id = item.id;
+            const data = item.data;
+            const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleDateString("cs-CZ") : "Neznámý čas";
+            const evcString = (data.evcList || []).join(", ");
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${data.author || "Neznámý"}</strong><br><span style="font-size:11px; color:#555;">${dateStr}</span></td>
+                <td><strong>${data.title || "Bez nadpisu"}</strong><br><span style="font-size:11px; color:#000080;">${data.type || ""}</span></td>
+                <td>
+                    <textarea id="ws-text-${id}" style="width:100%; height:60px; font-family:Arial; font-size:12px;">${data.text || ""}</textarea>
+                </td>
+                <td>
+                    <input type="text" id="ws-evc-${id}" value="${evcString}" style="width:120px;" placeholder="např. 7015, 7102">
+                </td>
+                <td>
+                    <button class="retro-btn btn-green" onclick="saveWorkshopEdit('${id}')">Uložit</button><br>
+                    <button class="retro-btn btn-blue" onclick="resendWorkshopWebhook('${id}')">Znovu poslat webhook</button><br>
+                    <button class="retro-btn btn-red" onclick="deleteWorkshopRecord('${id}')">Smazat</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        if (count === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: gray;">Žádná oznámení v dílnách.</td></tr>`;
+        }
+    } catch(e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red;">Chyba při načítání dílen: ${e.message}</td></tr>`;
+    }
+}
+
+window.saveWorkshopEdit = async function(id) {
+    const newText = document.getElementById(`ws-text-${id}`).value.trim();
+    const rawEvc = document.getElementById(`ws-evc-${id}`).value.trim();
+    const newEvcList = rawEvc ? rawEvc.split(",").map(s => s.trim()).filter(s => s.length > 0) : [];
+
+    try {
+        const ref = doc(db, "workshop_logs", id);
+        await updateDoc(ref, {
+            text: newText,
+            evcList: newEvcList
+        });
+        alert("Změny u hlášení z dílen byly uloženy.");
+        await loadWorkshopAdminData();
+    } catch(e) { alert("Chyba při ukládání: " + e.message); }
+};
+
+window.resendWorkshopWebhook = async function(id) {
+    if (!confirm("Znovu odeslat tento webhook na Discord pod jménem původního autora?")) return;
+
+    try {
+        const ref = doc(db, "workshop_logs", id);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+            alert("Záznam nebyl nalezen.");
+            return;
+        }
+
+        const data = snap.data();
+        const currentText = document.getElementById(`ws-text-${id}`).value.trim();
+        const rawEvc = document.getElementById(`ws-evc-${id}`).value.trim();
+        const currentEvcList = rawEvc ? rawEvc.split(",").map(s => s.trim()).filter(s => s.length > 0) : (data.evcList || []);
+
+        const discordWebhookUrl = "https://discord.com/api/webhooks/1519715536508817560/43mE_t36uwfo_I3mG7KtVoYBVeplA5yedjeYFjnB1cOeRIrdC4oae1D5N2qtiJ-QlRSa";
+
+        let embedColor = 8421504;
+        if (data.type === "Aktualizace repaintu") embedColor = 16429312;
+        if (data.type === "Nová úprava pro vozidlo") embedColor = 16729956;
+        if (data.type === "Aktualizace mapy") embedColor = 3066993;
+
+        const discordMessage = {
+            embeds: [{
+                title: `${data.title || "Zpráva z dílen"}`,
+                description: `${currentText}`,
+                color: embedColor,
+                fields: [
+                    { name: "Publikoval", value: data.author || "Management", inline: true },
+                    { name: "Dotčená vozidla", value: currentEvcList.length > 0 ? currentEvcList.join(", ") : "-", inline: true }
+                ],
+                footer: { text: "alcesas.fun" },
+                timestamp: data.createdAt ? data.createdAt.toDate().toISOString() : new Date().toISOString()
+            }]
+        };
+
+        const res = await fetch(discordWebhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(discordMessage)
+        });
+
+        if (res.ok) {
+            alert("Webhook byl úspěšně znovu odeslán na Discord!");
+        } else {
+            alert("Odeslání webhooku selhalo (chyba sítě nebo API).");
+        }
+    } catch(e) {
+        alert("Chyba při odesílání webhooku: " + e.message);
+    }
+};
+
+window.deleteWorkshopRecord = async function(id) {
+    if (!confirm("Opravdu natvrdo smazat toto oznámení z dílen?")) return;
+    try {
+        await deleteDoc(doc(db, "workshop_logs", id));
+        alert("Záznam byl smazán.");
+        await loadWorkshopAdminData();
     } catch(e) { alert("Chyba při mazání: " + e.message); }
 };
 </script>
